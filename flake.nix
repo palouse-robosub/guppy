@@ -24,7 +24,7 @@
             # deps
             proxsuite
             nlohmann_json
-            tinyxml-2
+            #tinyxml-2
 
             (python3.withPackages (ps: with ps; [
               pygame
@@ -61,7 +61,10 @@
                 ament-cmake-core # vectornav_msgs
                 ament-cmake-python
                 ament-lint-auto
-                ament-cmake-gtest # testing
+
+                # testing
+                ament-cmake-gtest
+                gtest-vendor
 
                 # launch
                 launch

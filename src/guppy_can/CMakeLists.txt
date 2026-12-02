@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.23)
 project(guppy_can)
 
+# dependencies
+
 find_package(ament_cmake REQUIRED)
 find_package(ament_index_cpp REQUIRED)
 find_package(rclcpp REQUIRED)
@@ -62,6 +64,17 @@ if(BUILD_TESTING)
   set(ament_cmake_copyright_FOUND TRUE)
   set(ament_cmake_cpplint_FOUND TRUE)
   ament_lint_auto_find_test_dependencies()
+
+  ament_add_gtest(test_${PROJECT_NAME}_fake
+    test/can_transceiver_fake_test.cpp
+  )
+  target_link_libraries(test_${PROJECT_NAME}_fake
+      can_transceiver_component
+      rclcpp::rclcpp
+      guppy_msgs::guppy_msgs
+      guppy_testing::guppy_testing
+      can_xml::can_xml
+  )
 
   ament_add_gtest(test_${PROJECT_NAME}
     test/can_transceiver_test.cpp

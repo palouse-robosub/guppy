@@ -14,8 +14,8 @@ public:
 
     virtual ~ISocket() = default;
     [[nodiscard]] virtual std::optional<frame> receive() = 0;
-    virtual size_t send(const can_frame& frame) = 0;
-    virtual size_t send(const canfd_frame& frame) = 0;
+    virtual void send(const can_frame& frame) = 0;
+    virtual void send(const canfd_frame& frame) = 0;
     virtual void stop() = 0;
 };
 

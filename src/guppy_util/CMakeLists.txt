@@ -1,10 +1,17 @@
 cmake_minimum_required(VERSION 3.23)
 project(guppy_util LANGUAGES CXX)
 
+# dependencies
+
 find_package(ament_cmake REQUIRED)
-#find_package(ament_cmake_python REQUIRED)
+find_package(ament_cmake_python REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_components REQUIRED)
+
+# options
+
+option(ENABLE_CAN_FD "enable can fd support" OFF)
+message(STATUS "ENABLE_CAN_FD option set to '${ENABLE_CAN_FD}'")
 
 # targets
 
@@ -30,14 +37,17 @@ target_link_libraries(${PROJECT_NAME}
   PUBLIC
     rclcpp::rclcpp
 )
+if(ENABLE_CAN_FD)
+    target_compile_definitions(guppy_util PUBLIC GUPPY_ENABLE_CAN_FD)
+endif()
 
-# python stuff
+# python targets
 
-#ament_python_install_package(${PROJECT_NAME})
+ament_python_install_package(${PROJECT_NAME})
 
 #install(
 #  PROGRAMS
-#    ${PROJECT_NAME}/example.py
+#    ${PROJECT_NAME}/quality.py
 #  DESTINATION lib/${PROJECT_NAME}
 #)
 
