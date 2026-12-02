@@ -53,6 +53,8 @@
                 geometry-msgs
                 sensor-msgs
                 nav-msgs
+
+                xacro
       
                 # rqt
                 rqt
@@ -96,9 +98,11 @@
               ];
             })
           ];
-          # shellHook = ''
-          #   fastfetch -l ./.github/guppy.txt
-          # '';
+          shellHook = ''
+            export LD_LIBRARY_PATH="${pkgs.libglvnd}/lib:${pkgs.mesa}/lib:$(echo "$LD_LIBRARY_PATH" | tr ':' '\n' | grep -v '^/run/opengl-driver' | paste -sd:)"
+            export __GLX_VENDOR_LIBRARY_NAME=mesa
+            export __EGL_VENDOR_LIBRARY_FILENAMES="${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json"
+          '';
         };
       });
   nixConfig = {

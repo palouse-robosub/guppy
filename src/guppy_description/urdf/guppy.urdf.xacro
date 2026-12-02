@@ -1,0 +1,480 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro" name="guppytest1" xmlns:gz="http://gazebosim.org/schema">
+
+  <!-- PROPERTIES -->
+
+    <!-- THRUSTER JOINT POSITIONS -->
+
+      <!-- units in meters: x y z -->
+      <xacro:property name="thruster_pos" value="${dict([
+        ('0c', [ 0.27819,  0.24536, -0.019075]),
+        ('1c', [ 0.27819, -0.24536, -0.019075]),
+        ('2c', [-0.27819, -0.24536, -0.019075]),
+        ('3c', [-0.27819,  0.24536, -0.019075]),
+        ('0m', [ 0.2903,   0,       -0.013798]),
+        ('1m', [ 0,       -0.2649,  -0.013798]),
+        ('2m', [-0.2903,   0,       -0.013798]),
+        ('3m', [ 0,        0.2649,  -0.013798]),
+      ])}"/>
+
+      <!-- units in radians: roll pitch yaw -->
+      <xacro:property name="thruster_rot" value="${dict([
+        ('0c', [0, 0,    -pi/4  ]),
+        ('1c', [0, 0,     pi/4  ]),
+        ('2c', [0, 0,     3*pi/4]),
+        ('3c', [0, 0,    -3*pi/4]),
+        ('0m', [0, pi/2,  0     ]),
+        ('1m', [0, pi/2,  0     ]),
+        ('2m', [0, pi/2,  0     ]),
+        ('3m', [0, pi/2,  0     ]),
+      ])}"/>
+
+    <!-- END THRUSTER JOINT POSITIONS -->
+
+  <!-- END PROPERTIES -->
+
+
+  <!-- MATERIALS -->
+
+    <material name="opaque_red">
+      <color rgba="1 0 0 1"/>
+    </material>
+
+    <material name="black">
+      <color rgba="0 0 0 1"/>
+    </material>
+
+  <!-- END MATERIALS -->
+
+  <!-- MACROS -->
+
+    <!-- THRUSTER MACRO -->
+
+      <xacro:macro name="thruster" params="thruster_id">
+
+        <!-- mesh rotation of corner thrusters -->
+        <xacro:if value="${thruster_id in ['0c', '2c']}">
+          <xacro:property name="mesh_rot" value="${-pi/2} ${pi} 0"/>
+        </xacro:if>
+        <xacro:if value="${thruster_id in ['1c', '3c']}">
+          <xacro:property name="mesh_rot" value="${pi/2} ${pi} 0"/>
+        </xacro:if>
+
+        <!-- mesh rotation of center thrusters -->
+        <xacro:if value="${thruster_id == '0m'}">
+          <xacro:property name="mesh_rot" value="${pi} ${pi} 0"/>
+        </xacro:if>
+        <xacro:if value="${thruster_id == '1m'}">
+          <xacro:property name="mesh_rot" value="${pi/2} ${pi} 0"/>
+        </xacro:if>
+        <xacro:if value="${thruster_id == '2m'}">
+          <xacro:property name="mesh_rot" value="0 ${pi} 0"/>
+        </xacro:if>
+        <xacro:if value="${thruster_id == '3m'}">
+          <xacro:property name="mesh_rot" value="${-pi/2} ${pi} 0"/>
+        </xacro:if>
+
+        <!-- thruster center of mass -->
+        <xacro:property name="thruster_com" value="-0.0060486 0 -0.00061572" />
+
+        <link name="thruster_${thruster_id}">
+          <inertial>
+            <origin xyz="${thruster_com}" rpy="${mesh_rot}"/>
+            <mass value="0"/>
+            <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
+          </inertial>
+
+          <visual>
+            <origin xyz="0 0 0" rpy="${mesh_rot}"/>
+            <geometry>
+              <mesh filename="package://guppy_description/meshes/t200.stl"/>
+            </geometry>
+            <material name="black"/>
+          </visual>
+
+          <collision>
+            <origin xyz="0 0 0" rpy="${mesh_rot}"/>
+            <geometry>
+              <mesh filename="package://guppy_description/meshes/t200.stl"/>
+            </geometry>
+          </collision>
+        </link>
+
+        <joint name="base_to_thruster_${thruster_id}" type="fixed">
+          <origin xyz="${ ' '.join(map(str, thruster_pos[thruster_id])) }" rpy="${' '.join(map(str, thruster_rot[thruster_id])) }"/>
+          <parent link="base_link"/>
+          <child link="thruster_${thruster_id}"/>
+        </joint>
+
+      </xacro:macro>
+
+    <!-- END THRUSTER MACRO -->
+
+  <!-- END MACROS -->
+
+
+  <!-- HULL -->
+
+    <link name="base_link">
+
+      <inertial>
+        <origin xyz="0 0 -0.04" rpy="0 0 ${pi/2}"/>
+        <mass value="20" />
+        <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
+      </inertial>
+
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 ${pi/2}"/>
+        <geometry>
+          <mesh filename="package://guppy_description/meshes/base_link.STL"/>
+        </geometry>
+        <material name="opaque_red"/>
+      </visual>
+
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 ${pi/2}"/>
+        <geometry>
+          <mesh filename="package://guppy_description/meshes/base_link.STL"/>
+        </geometry>
+      </collision>
+
+    </link>
+
+  <!-- END HULL -->
+
+
+  <!-- THRUSTERS -->
+
+    <xacro:thruster thruster_id="0c" />
+    <xacro:thruster thruster_id="1c" />
+    <xacro:thruster thruster_id="2c" />
+    <xacro:thruster thruster_id="3c" />
+    <xacro:thruster thruster_id="0m" />
+    <xacro:thruster thruster_id="1m" />
+    <xacro:thruster thruster_id="2m" />
+    <xacro:thruster thruster_id="3m" />
+
+  <!-- END THRUSTERS -->
+
+
+  <!-- SENSORS -->
+
+    <!-- IMU -->
+
+      <link name="vectornav">
+
+        <inertial>
+          <origin xyz="0 0 0" rpy="0 0 0"/>
+          <mass value="0"/>
+          <inertia ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0"/>
+        </inertial>
+
+        <visual>
+          <origin xyz="0 0 0" rpy="0 0 0"/>
+          <geometry>
+            <box size="0.01 0.01 0.01"/>
+          </geometry>
+        </visual>
+
+        <collision>
+          <origin xyz="0 0 0" rpy="0 0 0"/>
+          <geometry>
+            <box size="0.01 0.01 0.01"/>
+          </geometry>
+        </collision>
+
+      </link>
+
+      <joint name="imu_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="vectornav"/>
+        <origin xyz="0.22 0.0625 0.125" rpy="0 0 -1.5707963"/>
+      </joint>
+
+    <!-- END IMU -->
+
+    <!-- DVL -->
+
+      <link name="dvl_link">
+      
+        <inertial>
+          <origin xyz="0 0 -0.01" rpy="1.5707963 0 0.785398"/>
+          <mass value="0"/>
+          <inertia ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0"/>
+        </inertial>
+
+        <visual>
+          <origin xyz="0 0 -0.01" rpy="1.5707963 0 0.785398"/>
+          <geometry>
+            <mesh filename="package://guppy_description/meshes/dvl_a50.stl" scale="0.001 0.001 0.001"/>
+          </geometry>
+          <material name="black"/>
+        </visual>
+
+        <collision>
+          <origin xyz="0 0 -0.01" rpy="1.5707963 0 0.785398"/>
+          <geometry>
+            <mesh filename="package://guppy_description/meshes/dvl_a50.stl" scale="0.001 0.001 0.001"/>
+          </geometry>
+        </collision>
+
+      </link>
+
+      <joint name="dvl_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="dvl_link"/>
+        <origin xyz="0.2 0.0 -0.125" rpy="0 0 0"/>
+      </joint>
+
+    <!-- END DVL -->
+
+    <!-- CAMERAS -->
+      <link name="logitech_usb_brio">
+
+        <inertial>
+          <origin xyz="0 0 0" rpy="0 0 0"/>
+          <mass value="0"/>
+          <inertia ixx="1e-4" ixy="0" ixz="0" iyy="1e-4" iyz="0" izz="1e-4"/>
+        </inertial>
+
+        <visual>
+          <origin xyz="0 0 0" rpy="0 0 0"/>
+          <geometry><box size="0.10 0.06 0.04"/></geometry>
+          <material name="black"/>
+        </visual>
+
+        <collision>
+          <origin xyz="0 0 0" rpy="0 0 0"/>
+          <geometry><box size="0.10 0.06 0.04"/></geometry>
+        </collision>
+
+      </link>
+
+      <joint name="logitech_usb_brio_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="logitech_usb_brio"/>
+        <origin xyz="0.00 0.20 0.10" rpy="-1.5707963 0 0"/>
+      </joint>
+
+    <!-- END CAMERAS -->
+
+  <!-- END SENSORS -->
+
+
+
+
+
+  <gazebo><disableFixedJointLumping>true</disableFixedJointLumping></gazebo>
+
+
+  <gazebo>
+    <plugin filename="libsimple_buoyancy.so" name="gz::sim::systems::SimpleBuoyancy">
+      <link_name>base_link</link_name>
+      <water_level>0.0</water_level>
+      <fluid_density>1000.0</fluid_density>
+      <volume>0.025</volume>
+    </plugin>
+  </gazebo>
+
+
+  <gazebo>
+<plugin filename="gz-sim-hydrodynamics-system" name="gz::sim::systems::Hydrodynamics">
+  <!-- Target the specific model/link -->
+  <link_name>base_link</link_name>
+    <!-- <damping_on>true</damping_on>
+    <viscous_drag_on>true</viscous_drag_on>
+    <pressure_drag_on>true</pressure_drag_on> -->
+    
+    <!-- Example Coefficients (Linear damping) -->
+    <xU>-10.0</xU>
+    <yV>-10.0</yV>
+    <zW>-10.0</zW>
+    
+    <!-- Quadratic damping (Note use xUabsU for Gazebo Garden+ ) -->
+    <xUabsU>-3.0</xUabsU>
+    <yVabsV>-3.0</yVabsV>
+    <zWabsW>-3.0</zWabsW>
+
+    <kP>-1.0</kP>
+    <mQ>-1.0</mQ>
+    <nR>-1.0</nR>
+
+    <kPabsP>-0.0</kPabsP>
+    <mQabsQ>-0.0</mQabsQ>
+    <nRabsR>-0.0</nRabsR>
+</plugin>
+</gazebo>
+
+  <!-- <gazebo>
+    <plugin name="wasd_body_thrust_plugin" filename="libwasd_body_thrust_plugin.so">
+      <link_name>base_link</link_name>
+      <topic>guppy/force_body</topic>
+      <hold_ms>-1</hold_ms>
+      <scale>1.0</scale>
+      <force_scale>1.0</force_scale>
+      <torque_scale>1.0</torque_scale>
+    </plugin>
+  </gazebo> -->
+
+  <!-- Per-thruster plugins -->
+  <!-- Per-thruster plugins -->
+  <!-- THRUSTER OFFSET "0.27819 0.24536 -0.019075" -->
+  <gazebo>
+    <plugin name="wasd_body_thrust_plugin" filename="libwasd_body_thrust_plugin.so">
+      <link_name>base_link</link_name>
+      <motor_name>m0</motor_name>
+      <motor_speed_topic>/sim/motor_forces/m_0</motor_speed_topic>
+      <lever>-1 1 0</lever>
+      <theta>-45</theta>
+      <phi>0</phi>
+    </plugin>
+
+  <!-- THRUSTER OFFSET "0.2903 0 -0.013798" -->
+    <plugin name="wasd_body_thrust_plugin" filename="libwasd_body_thrust_plugin.so">
+      <link_name>base_link</link_name>
+      <motor_name>m4</motor_name>
+      <motor_speed_topic>/sim/motor_forces/m_4</motor_speed_topic>
+      <lever>0 1 0</lever>
+      <theta>0</theta>
+      <phi>90</phi>
+    </plugin>
+
+  <!-- THRUSTER OFFSET "0.27819 -0.24536 -0.019025" -->
+    <plugin name="wasd_body_thrust_plugin" filename="libwasd_body_thrust_plugin.so">
+      <link_name>base_link</link_name>
+      <motor_name>m1</motor_name>
+      <motor_speed_topic>/sim/motor_forces/m_1</motor_speed_topic>
+      <lever>1 1 0</lever>
+      <theta>-135</theta>
+      <phi>0</phi>
+    </plugin>
+
+  <!-- THRUSTER OFFSET "0 -0.2649 -0.013798" -->
+    <plugin name="wasd_body_thrust_plugin" filename="libwasd_body_thrust_plugin.so">
+      <link_name>base_link</link_name>
+      <motor_name>m5</motor_name>
+      <motor_speed_topic>/sim/motor_forces/m_5</motor_speed_topic>
+      <lever>1 0 0</lever>
+      <theta>0</theta>
+      <phi>90</phi>
+    </plugin>
+
+  <!-- THRUSTER OFFSET "-0.27819 -0.24536 -0.019075" -->
+    <plugin name="wasd_body_thrust_plugin" filename="libwasd_body_thrust_plugin.so">
+      <link_name>base_link</link_name>
+      <motor_name>m2</motor_name>
+      <motor_speed_topic>/sim/motor_forces/m_2</motor_speed_topic>
+      <lever>1 -1 0</lever>
+      <theta>135</theta>
+      <phi>0</phi>
+    </plugin>
+
+  <!-- THRUSTER OFFSET "-0.2903 0 -0.013798" -->
+    <plugin name="wasd_body_thrust_plugin" filename="libwasd_body_thrust_plugin.so">
+      <link_name>base_link</link_name>
+      <motor_name>m6</motor_name>
+      <motor_speed_topic>/sim/motor_forces/m_6</motor_speed_topic>
+      <lever>0 -1 0</lever>
+      <theta>0</theta>
+      <phi>90</phi>
+    </plugin>
+
+  <!-- THRUSTER OFFSET "-0.27819 0.24536 -0.019075" -->
+    <plugin name="wasd_body_thrust_plugin" filename="libwasd_body_thrust_plugin.so">
+      <link_name>base_link</link_name>
+      <motor_name>m3</motor_name>
+      <motor_speed_topic>/sim/motor_forces/m_3</motor_speed_topic>
+      <lever>-1 -1 0</lever>      
+      <theta>45</theta>
+      <phi>0</phi>
+    </plugin>
+
+  <!-- THRUSTER OFFSET "0 0.2649 -0.013798" -->
+    <plugin name="wasd_body_thrust_plugin" filename="libwasd_body_thrust_plugin.so">
+      <link_name>base_link</link_name>
+      <motor_name>m7</motor_name>
+      <motor_speed_topic>/sim/motor_forces/m_7</motor_speed_topic>
+      <lever>-1 0 0</lever>
+      <theta>0</theta>
+      <phi>90</phi>
+    </plugin>
+  </gazebo>
+
+  <gazebo reference="vectornav">
+    <sensor name="imu_sensor" type="imu">
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <pose>0 0 0 0 0 0</pose>
+      <imu>
+        <angular_velocity>
+          <x>
+            <noise type="gaussian">
+              <mean>0</mean>
+              <stddev>0.002</stddev>
+            </noise>
+          </x>
+          <y>
+            <noise type="gaussian"><mean>0</mean><stddev>0.002</stddev></noise>
+          </y>
+          <z>
+            <noise type="gaussian"><mean>0</mean><stddev>0.002</stddev></noise>
+          </z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x>
+            <noise type="gaussian">
+              <mean>0</mean>
+              <stddev>0.05</stddev>
+            </noise>
+          </x>
+          <y>
+            <noise type="gaussian"><mean>0</mean><stddev>0.05</stddev></noise>
+          </y>
+          <z>
+            <noise type="gaussian"><mean>0</mean><stddev>0.05</stddev></noise>
+          </z>
+        </linear_acceleration>
+      </imu>
+      <topic>/imu</topic>
+    </sensor>
+
+
+    <sensor name="altimeter_sensor" type="altimeter">
+        <always_on>true</always_on>
+        <update_rate>50</update_rate>
+        <pose>0 0 0 0 0 0</pose>
+        <altimeter>
+          <vertical_position>
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>0.01</stddev>            <!-- meters -->
+              <bias_mean>0.0</bias_mean>
+              <bias_stddev>0.001</bias_stddev>
+            </noise>
+          </vertical_position>
+
+          <vertical_velocity>
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>0.02</stddev>            <!-- m/s -->
+              <bias_mean>0.0</bias_mean>
+              <bias_stddev>0.001</bias_stddev>
+            </noise>
+          </vertical_velocity>
+        </altimeter>
+        <topic>/altimeter</topic>
+      </sensor>    
+  </gazebo>
+
+
+<gazebo>
+<plugin
+  filename="gz-sim-odometry-publisher-system"
+  name="gz::sim::systems::OdometryPublisher">
+  <odom_topic>/odom</odom_topic>
+  <odom_frame>odom</odom_frame>
+  <dimensions>3</dimensions>
+  <robot_base_frame>base_link</robot_base_frame>
+  </plugin>
+  </gazebo>
+</robot>

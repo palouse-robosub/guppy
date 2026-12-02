@@ -7,9 +7,30 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
-# uncomment the following section in order to fill in
-# further dependencies manually.
-# find_package(<dependency> REQUIRED)
+
+# build urdf from xacro
+
+set(URDF_DIR "${CMAKE_CURRENT_SOURCE_DIR}/urdf")
+set(XACRO_FILE "${URDF_DIR}/guppy.urdf.xacro")
+set(URDF_OUTPUT "${URDF_DIR}/guppy.urdf")
+
+find_program(XACRO_EXECUTABLE xacro REQUIRED)
+
+add_custom_command(
+  OUTPUT "${URDF_OUTPUT}"
+
+  COMMAND ${XACRO_EXECUTABLE}
+    "${XACRO_FILE}"
+    -o "${URDF_OUTPUT}"
+
+  DEPENDS "${XACRO_FILE}"
+
+  VERBATIM
+)
+
+add_custom_target(generate_urdf ALL
+  DEPENDS "${URDF_OUTPUT}"
+)
 
 install(DIRECTORY
   launch
