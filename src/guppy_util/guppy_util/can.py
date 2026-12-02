@@ -1,5 +1,3 @@
-from typing import Union
-
 def format_can_topic(identifier: str | int) -> str:
     """
     helper to format a can topic identifier in the expected format given a named id or numerical id

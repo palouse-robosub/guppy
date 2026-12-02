@@ -114,7 +114,7 @@ protected:
             RCLCPP_DEBUG(this->get_logger(), can_xml::format(frame, meta->data_type).c_str());
     }
 
-    // process received frame, will use/create an assocated topic to publish unless marked to not publish in registry
+    // process received frame, will use/create an associated topic to publish unless marked to not publish in registry
     template <typename Frame>
     void process(const Frame& frame) {
         const auto* meta = m_registry.find(frame.can_id); // find associated metadata in id registry

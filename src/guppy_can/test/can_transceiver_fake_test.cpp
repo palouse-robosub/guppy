@@ -31,7 +31,7 @@ namespace guppy_can {
 // exposes registry publicly to query metadata within test fixture
 class TestCANTransceiver : public CANTransceiver {
 public:
-    // use parents contrusctor
+    // use parents constructor
     using CANTransceiver::CANTransceiver;
 
     // getter for registry
@@ -179,7 +179,7 @@ protected:
         EXPECT_EQ(frame.can_id & CAN_EFF_MASK, id); // ensure the can ids match
         EXPECT_TRUE(frame.can_id | CAN_EFF_FLAG) << "expects the extended frame format"; // enforce extended frame format (29-bit identifier)
         EXPECT_EQ(frame.len, data.size()); // ensure payloads size matches expected size
-        EXPECT_TRUE(std::equal(data.begin(), data.end(), frame.data)); // ensure paylod is the same as expected
+        EXPECT_TRUE(std::equal(data.begin(), data.end(), frame.data)); // ensure payload is the same as expected
     }
 };
 
@@ -188,8 +188,8 @@ TEST_F(FakeSocketFixture, SendFrameToSocket) {
     const std::vector<uint8_t> data{0x0B, 0x0E, 0x0E, 0x0F};
     const auto response = call_send(test_name_one, data); // calls 'Send CAN' service and awaits response
     ASSERT_TRUE(response); // expect a response back, no timeout
-    EXPECT_TRUE(response->success); // expect the response to be marked as succesful
-    expect_sent(resolved_id_one, data); // check that frame was recoreded as sent by socket
+    EXPECT_TRUE(response->success); // expect the response to be marked as successful
+    expect_sent(resolved_id_one, data); // check that frame was recorded as sent by socket
 }
 
 // test if the send service accepts that maximum payload size
@@ -197,15 +197,15 @@ TEST_F(FakeSocketFixture, SendAcceptsMaxPayload) {
     const std::vector<uint8_t> data(max_data_length, 0xFF); // create an array of bytes the size of the max data length
     const auto response = call_send(test_name_one, data); // call the 'Send CAN' service
     ASSERT_TRUE(response); // ensure a response was received
-    EXPECT_TRUE(response->success); // ensure the send was succesful
-    expect_sent(resolved_id_one, data); // check that the framw was recorded and sent by the socket
+    EXPECT_TRUE(response->success); // ensure the send was successful
+    expect_sent(resolved_id_one, data); // check that the frame was recorded and sent by the socket
 }
 
 // test if the send service rejects a frame with a payload size greater than the maximum
 TEST_F(FakeSocketFixture, SendRejectsOversizedPayload) {
     const auto response = call_send(test_name_one, std::vector<uint8_t>(max_data_length + 1, 0xFF)); // send a frame with a payload of a size greater than the max payload length
     ASSERT_TRUE(response); // assert that a response was received, no timeout
-    EXPECT_FALSE(response->success); // ensure that the send was unsuccesful
+    EXPECT_FALSE(response->success); // ensure that the send was unsuccessful
     EXPECT_TRUE(m_socket->sent().empty()) << "frame reached socket anyway"; // ensure that no frame was sent by the socket
 }
 

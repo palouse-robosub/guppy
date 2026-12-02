@@ -35,7 +35,7 @@ namespace guppy_can {
 // exposes registry publicly to query metadata within test fixture
 class TestCANTransceiver : public CANTransceiver {
 public:
-    // use parents contrusctor
+    // use parents constructor
     using CANTransceiver::CANTransceiver;
 
     // getter for registry
@@ -160,7 +160,7 @@ protected:
         );
     }
 
-    // send frame over peer socket and spin trasceiver till it is received
+    // send frame over peer socket and spin transceiver till it is received
     template <typename Frame>
     bool deliver(const Frame& frame, std::optional<msg>& out) {
         m_peer->send(frame);
@@ -188,7 +188,7 @@ TEST_F(RealSocketFixture, SendFrameToBus) {
     const std::vector<uint8_t> data{0x0B, 0x0E, 0x0E, 0x0F};
     const auto response = call_send(test_name_one, data); // calls 'Send CAN' service and awaits response
     ASSERT_TRUE(response); // expect a response back, no timeout
-    EXPECT_TRUE(response->success); // expect the response to be marked succesful
+    EXPECT_TRUE(response->success); // expect the response to be marked successful
     expect_on_bus(resolved_id_one, data); // check that the frame is on the socket bus
 }
 

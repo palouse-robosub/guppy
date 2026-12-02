@@ -37,6 +37,10 @@
             fastfetch
             can-utils
 
+            # development
+            basedpyright
+            ruff
+
             (with rosPackages.jazzy; buildEnv {
               # ros packages
               paths = [

@@ -80,7 +80,7 @@ CANTransceiver::CANTransceiver(const rclcpp::NodeOptions& options) : rclcpp::Nod
     start_receiver_thread();
 }
 
-// desctructor that cleans up transceiver resoures and stops the monitoring thread
+// destructor that cleans up transceiver resources and stops the monitoring thread
 CANTransceiver::~CANTransceiver() {
     stop_receiver_thread();
 }
@@ -94,7 +94,7 @@ void CANTransceiver::create_socket(std::string_view interface) {
 void CANTransceiver::load_registry() {
     try {
         std::string content, prefix;
-        auto found = ament_index_cpp::get_resource("can_ids", "can_xml", content, &prefix); // the `can_xml` package registers the can id metadata xml as a resource in its cmake, retreive here
+        auto found = ament_index_cpp::get_resource("can_ids", "can_xml", content, &prefix); // the `can_xml` package registers the can id metadata xml as a resource in its cmake, retrieve here
         if (!found)
             RCLCPP_FATAL(get_logger(), "resource file not found!");
         std::filesystem::path resource_path = std::filesystem::path(prefix) / "share/ament_index/resource_index/can_ids/can_xml"; // use the prefix to get the filesystem path of the xml file
@@ -125,7 +125,7 @@ CANTransceiver::publisher_shared_ptr CANTransceiver::create_id_publisher(const c
         topic_str = guppy_util::format_can_topic(meta->name);
     else // if not, use the numerical id for the topic identifier
         topic_str = guppy_util::format_can_topic(id);
-    const auto publisher = create_publisher<guppy_msgs::msg::CANFrame>(topic_str, guppy_util::quality::volatile_profile); // create ros publisher with volatil profile
+    const auto publisher = create_publisher<guppy_msgs::msg::CANFrame>(topic_str, guppy_util::quality::volatile_profile); // create ros publisher with volatile profile
     m_publishers.emplace(id, publisher); // add associated publisher to map
     RCLCPP_INFO(get_logger(), "created publisher '%s'", topic_str.c_str());
     return publisher;

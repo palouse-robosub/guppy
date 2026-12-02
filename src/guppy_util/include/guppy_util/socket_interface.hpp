@@ -19,6 +19,6 @@ public:
     virtual void stop() = 0;
 };
 
-} // namespace gupy_util
+} // namespace guppy_util
 
 #endif // GUPPY_UTIL_SOCKET_INTERFACE_HPP

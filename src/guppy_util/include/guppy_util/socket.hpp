@@ -15,7 +15,7 @@ namespace guppy_util {
 // class that manages a can socket and its resources with error handling with non blocking send and receive functions
 class Socket : public ISocket {
 private:
-    // class that owns a file descripter and will release its resources on destruction
+    // class that owns a file descriptor and will release its resources on destruction
     class FileDescriptor {
     private:
         int m_file_descriptor = -1;
