@@ -18,6 +18,7 @@
 #include "guppy_msgs/msg/can_frame.hpp"
 #include "guppy_msgs/srv/send_can.hpp"
 #include "can_xml/common.hpp"
+#include "can_xml/format.hpp"
 
 namespace guppy_can {
 
@@ -106,11 +107,11 @@ protected:
         msg.data.assign(frame.data, frame.data + frame.len);
         msg.stamp = this->now();
         publisher->publish(msg);
-        // TODO use can_xml to format payload based on data type for nice printing
-        RCLCPP_DEBUG(this->get_logger(), "0x%03X [%d] ", frame.can_id, static_cast<int>(frame.len));
-        for (size_t i = 0; i < frame.len; i++)
-            RCLCPP_DEBUG(this->get_logger(), "%02X ", frame.data[i]);
-        RCLCPP_DEBUG(this->get_logger(), "\r\n");
+        if (!meta || meta->data_type == can_xml::MessageDataType::Unspecified)
+            // want pretty printing of bytes like this project? https://github.com/ChrSteinert/ArrayPrinter
+            RCLCPP_DEBUG(this->get_logger(), can_xml::format(frame, can_xml::MessageDataType::Unspecified).c_str());
+        else
+            RCLCPP_DEBUG(this->get_logger(), can_xml::format(frame, meta->data_type).c_str());
     }
 
     // process received frame, will use/create an assocated topic to publish unless marked to not publish in registry
