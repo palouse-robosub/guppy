@@ -1,85 +1,127 @@
 # guppy_can
 
-Nodes and services to interface with CAN bus through ROS.
+Transceiver node to receive and forward CAN frames over the CAN bus to ROS and accompanying service to send frames from ROS back over the bus.
 
-## Contents
+### CAN IDs
 
-- `can_rx`: Node that publishes all CAN frames to topics.
-- `can_tx`: Service that writes data to CAN bus.
+Sourced from the XML configuration file in the `can_xml` package, named CAN IDs are automatically matched and published under their assigned name (i.e. a frame with the id '0x8' will be published under `/can/CurrentState`). If no name is defined, the raw id will be published for testing (i.e. `/can/unknown/id_0xBEEF`). The ROS service `SendCAN` will only accept named CAN IDs.
 
-## CAN RX
+### Subscribing to a CAN Topic
 
-The `can_rx` node publishes every frame read from the CAN bus to a topic corresponding to its CAN ID.
-Topics follow the naming convention `/can/id_<can_id_hex>`, so frames with CAN ID `0x102`
-will be published to the topic `/can/id_0x102`. 
-
-### Message Type
-
-Each CAN ID topic is created with the following `CanFrame` message type:
+Each CAN ID topic publishes messages using the `CANFrame` message type from `guppy_msgs` at [guppy_msgs/msg/CANFrame.msg](../guppy_msgs/msg/CANFrame.msg), defined as,
 ```
-uint16 can_id
+uint32 can_id
 uint8 len
 builtin_interfaces/Time stamp
 byte[] data
 ```
 
-It is imported from `guppy_msgs` and can be found at [guppy_msgs/msg/CanFrame.msg](../guppy_msgs/msg/CanFrame.msg)
+To subscribe to a CAN topic, create a subscription using the `volatile_profile` quality of service profile from [`guppy_util/quality.hpp`](../guppy_util/include/guppy_util/quality.hpp) or [`guppy_util.quality`](../guppy_util/guppy_util/quality.py). The topic name is defined as shown above, or a simple helper `guppy_util::format_can_topic(...)` is provided to create the topic name based on a numerical ID or name from [`guppy_util/can.hpp`](../guppy_util/include/guppy_util/can.hpp) or [`guppy_util.can`](../guppy_util/guppy_util/can.py). Examples in Python and C++ are below.
 
-### Interface Selection
+Python
+```python
+subscription = node.create_subscription(
+    CANFrame,
+    format_can_topic("CurrentState"),
+    callback,
+    volatile_profile
+)
 
-The CAN interface that `can_rx` listens on is controlled by the `interface` parameter.
-By default, it is set to `can0`. The interface can be hot-swapped without restarting the
-node using the following command:
-```shell
-ros2 param set can_rx interface <can_interface_name>
-# eg. ros2 param set can_rx interface can1
+def callback(msg):
+    # callback to process message
+```
+C++
+```c++
+auto subscription = node->create_subscription<guppy_msgs::msg::CANFrame>(
+    guppy_util::format_can_topic("CurrentState"),
+    guppy_util::quality::volatile_profile,
+    [](const std::shared_ptr<guppy_msgs::msg::CANFrame> msg) {
+        // callback to process message
+    }
+);
 ```
 
-## CAN TX
+### SendCAN Service
 
-The `can_tx` service writes data to CAN bus. Nodes will interface with this service directly
-rather than publishing values to send data over CAN.
-
-### Message Type
-
-The service accepts a CAN ID and an array of up to 8 bytes. It returns the number of
-bytes written to CAN bus as a conformation that the frame was sent. The `SendCan`
-definition is the following:
+The SendCAN service accepts a named CAN ID and an array of bytes (payload size determined by CAN bus protocol). It returns the whether or not the message was written successfully, this does NOT guarantee the frame was received or acknowledged by a device. The service is defined in the `guppy_msgs` package at [`guppy_msgs/srv/SendCAN.srv`](../guppy_msgs/srv/SendCAN.srv) as,
 ```
-uint8 id
+string name
 byte[] data
 ---
-uint8 written
+bool success
 ```
 
-It is imported from `guppy_msgs` and can be found at [guppy_msgs/srv/SendCan.srv](../guppy_msgs/srv/SendCan.srv)
+To call the SendCAN service, format a request and make an asynchronous call as shown in the [ROS2 tutorial](https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Cpp-Service-And-Client.html#write-the-client-node). Ensure you use the `volatile_profile` quality of service profile from [`guppy_util/quality.hpp`](../guppy_util/include/guppy_util/quality.hpp) or [`guppy_util.quality`](../guppy_util/guppy_util/quality.py). Here are examples in Python and C++.
 
-### Interacting with the Service
+Python
+```python
+client = node.create_client(SendCAN, 'send_can', volatile_profile)
 
-First, create a service client:
-```cpp
-rclcpp::Client<gupy_msgs::srv::SendCan>::SharedPtr client =
-    node->create_client<guppy_msgs::srv::SendCan>("add_two_ints");
+request = SendCAN.Request()
+request.name = "LEDBrightness"
+request.data = [0x3F, 0x00, 0x00, 0x00]
+
+future = client.call_async(request)
+rclpy.spin_until_future_complete(node, future)
+
+response = future.result()
+print(response.success, response.written)
+```
+C++
+```c++
+auto client = node->create_client<guppy_msgs::srv::SendCAN>("send_can", guppy_util::quality::volatile_profile);
+
+auto request = std::make_shared<guppy_msgs::srv::SendCAN::Request>();
+request->name = "LEDBrightness";
+request->data = {0x3F, 0x00, 0x00, 0x00};
+
+auto future = client->async_send_request(request);
+if (rclcpp::spin_until_future_complete(node, future) == rclcpp::FutureReturnCode::SUCCESS) {
+    auto response = future.get();
+    std::cout << (response->success ? "true" : "false") << std::endl;
+}
 ```
 
-Next, create a request:
-```cpp
-auto request = std::make_shared<guppy_msgs::srv::SendCan::Request>();
-request->id = your_id;
-request->data = your_data;
-```
+### CAN Bus Protocol Extensions
 
-Next, send the request:
-```cpp
-auto result = client->async_send_request(request);
-```
+There are multiple CAN bus protocol extensions ([info](https://en.wikipedia.org/wiki/CAN_FD)) but `guppy_can` only supports CAN 2.0 (8 bytes of data) and CAN with Flexible Data Rate (up to 64 bytes of data). Both protocols must use the Extended Frame Format defined in CAN 2.0B (29-bit identifier).
 
-Finally, await the result:
-```cpp
-rclcpp::spin_until_future_complete(node, result)
+Support for CAN with Flexible Data Rate must be enabled using a CMake build option at compile-time. To enable this feature build `guppy_util` with the `ENABLE_CAN_FD` option set to `ON`,
 ```
+colcon build --packages-select guppy_can guppy_util --cmake-args -DENABLE_CAN_FD=ON
+```
+Remember CAN with Flexible Data Rate expects the interface to have a maximum transmission unit of 72 bytes, CAN 2.0 expects an MTU of 16 bytes. If the interface is misconfigured an exception is thrown.
 
+If you are having unexpected behavior with CAN protocol selection, tack on `--cmake-clean-cache` to the build command to ensure the original option is unset. It will default to `OFF` if the option has not been set.
 
 ### Interface Selection
 
-Currently, the interface is hard-coded. It can be changed at [`src/can_tx.cpp:24`](src/can_tx.cpp#24).
+The default interface is set to `can0` which will be set when no `interface` parameter is defined. The `interface` parameter can be changed in the [launch file](./launch/core.xml) or when calling `ros2 run`.
+```
+ros2 run can_driver can_transceiver --ros-args -p interface:=can0
+```
+
+### Testing
+
+To run and view test-results use the following commands,
+```
+colcon test --packages-select guppy_can
+colcon test-result --test-result-base build/guppy_can/test_results --all --verbose
+```
+
+If you do not configure the CAN network interface, expect the tests under `test_guppy_can` to fail. `test_guppy_can_fake` should always pass. 
+
+### Network Interface
+
+In order to use Linux [`socketcan` package](https://www.kernel.org/doc/html/latest/networking/can.html) you have to configure a network interface. Remember to set an appropriate maximum transmission unit size depending on the CAN protocol extension you use. There is a shell script to set up a `vcan` network using `modprobe` at [/util/setup_vcan.sh](../../util/setup_vcan.sh) using the interface name `can0` and an MTU of 16.
+
+You can verify the link is setup using,
+```
+ip link show can0
+```
+Modify the MTU using,
+```
+sudo ip link set can0 down
+sudo ip link set can0 mtu 72
+sudo ip link set can0 up
+```

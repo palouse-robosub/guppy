@@ -4,6 +4,8 @@
 
 #include "geometry_msgs/msg/pose_with_covariance_stamped.hpp"
 #include "guppy_msgs/msg/can_frame.hpp"
+#include "guppy_util/can.hpp"
+#include "guppy_util/quality.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/byte_multi_array.hpp"
 
@@ -16,8 +18,8 @@ class BarometerPublisher : public rclcpp::Node {
 
         publisher_ = this->create_publisher<
             geometry_msgs::msg::PoseWithCovarianceStamped>("/barometer", 10);
-        subscription_ = this->create_subscription<guppy_msgs::msg::CanFrame>(
-            "/can/id_0x26", 10,
+        subscription_ = this->create_subscription<guppy_msgs::msg::CANFrame>(
+            guppy_util::format_can_topic("BarometerDepth"), guppy_util::quality::volatile_profile,
             std::bind(
                 &BarometerPublisher::callback, this, std::placeholders::_1
             )
@@ -26,7 +28,7 @@ class BarometerPublisher : public rclcpp::Node {
         RCLCPP_INFO(this->get_logger(), "setup publisher and subscriber");
     }
 
-    void callback(guppy_msgs::msg::CanFrame msg) {
+    void callback(guppy_msgs::msg::CANFrame msg) {
         float depth = 0;
         memcpy(&depth, msg.data.data(), sizeof(float));
 
@@ -58,7 +60,7 @@ class BarometerPublisher : public rclcpp::Node {
   private:
     rclcpp::Publisher<geometry_msgs::msg::PoseWithCovarianceStamped>::SharedPtr
                                                                publisher_;
-    rclcpp::Subscription<guppy_msgs::msg::CanFrame>::SharedPtr subscription_;
+    rclcpp::Subscription<guppy_msgs::msg::CANFrame>::SharedPtr subscription_;
     double                                                     offset = 0;
     bool initialized                                                  = false;
 };

@@ -8,6 +8,8 @@
 #include "guppy_msgs/msg/can_frame.hpp"
 #include "guppy_msgs/msg/state.hpp"
 #include "guppy_msgs/srv/change_state.hpp"
+#include "guppy_util/can.hpp"
+#include "guppy_util/quality.hpp"
 #include "rclcpp/rclcpp.hpp"
 
 using namespace std::chrono_literals;
@@ -15,8 +17,8 @@ using namespace std::chrono_literals;
 class NavStart : public rclcpp::Node {
   public:
     NavStart() : Node("navstart") {
-        navswitchsub = this->create_subscription<guppy_msgs::msg::CanFrame>(
-            "/can/id_0x22", 10,
+        navswitchsub = this->create_subscription<guppy_msgs::msg::CANFrame>(
+            guppy_util::format_can_topic("Switch1"), guppy_util::quality::volatile_profile,
             std::bind(&NavStart::switchcallback, this, std::placeholders::_1)
         );
 
@@ -25,7 +27,7 @@ class NavStart : public rclcpp::Node {
     }
 
   private:
-    void switchcallback(guppy_msgs::msg::CanFrame msg) {
+    void switchcallback(guppy_msgs::msg::CANFrame msg) {
         int navon = 0;
         memcpy(&navon, msg.data.data(), sizeof(int));
 
@@ -59,7 +61,7 @@ class NavStart : public rclcpp::Node {
         }
     }
 
-    rclcpp::Subscription<guppy_msgs::msg::CanFrame>::SharedPtr navswitchsub;
+    rclcpp::Subscription<guppy_msgs::msg::CANFrame>::SharedPtr navswitchsub;
     rclcpp::Client<guppy_msgs::srv::ChangeState>::SharedPtr    stateclient;
     bool                                                       was_nav = false;
     bool initialized                                                   = false;
