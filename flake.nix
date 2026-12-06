@@ -93,6 +93,7 @@
                 ros-gz-sim # gncea_description
                 ros-gz-bridge # sim
                 joint-state-publisher # sim
+                odom-to-tf-ros2
               ];
             })
           ];

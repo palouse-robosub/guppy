@@ -336,16 +336,6 @@
       <phi>0</phi>
     </plugin>
 
-  <!-- THRUSTER OFFSET "0.2903 0 -0.013798" -->
-    <plugin name="wasd_body_thrust_plugin" filename="libwasd_body_thrust_plugin.so">
-      <link_name>base_link</link_name>
-      <motor_name>m4</motor_name>
-      <motor_speed_topic>/sim/motor_forces/m_4</motor_speed_topic>
-      <lever>0 1 0</lever>
-      <theta>0</theta>
-      <phi>90</phi>
-    </plugin>
-
   <!-- THRUSTER OFFSET "0.27819 -0.24536 -0.019025" -->
     <plugin name="wasd_body_thrust_plugin" filename="libwasd_body_thrust_plugin.so">
       <link_name>base_link</link_name>
@@ -404,16 +394,6 @@
       <lever>0 -0.2903 -0.013798</lever>
       <theta>0</theta>
       <phi>90</phi>
-    </plugin>
-
-  <!-- THRUSTER OFFSET "-0.27819 0.24536 -0.019075" -->
-    <plugin name="wasd_body_thrust_plugin" filename="libwasd_body_thrust_plugin.so">
-      <link_name>base_link</link_name>
-      <motor_name>m6</motor_name>
-      <motor_speed_topic>/sim/motor_forces/m_3</motor_speed_topic>
-      <lever>-1 -1 0</lever>      
-      <theta>45</theta>
-      <phi>0</phi>
     </plugin>
 
   <!-- THRUSTER OFFSET "0 0.2649 -0.013798" -->
