@@ -351,7 +351,7 @@
       <link_name>base_link</link_name>
       <motor_name>m2</motor_name>
       <motor_speed_topic>/sim/motor_forces/m_2</motor_speed_topic>
-      <lever>-0.2789 -0.2461 -0.0191</lever>
+      <lever> -0.2789 -0.2461 -0.0191</lever>
       <theta>135</theta>
       <phi>0</phi>
     </plugin>
@@ -361,7 +361,7 @@
       <link_name>base_link</link_name>
       <motor_name>m3</motor_name>
       <motor_speed_topic>/sim/motor_forces/m_3</motor_speed_topic>
-      <lever>-0.2789  0.2461 -0.0191</lever>
+      <lever> -0.2789  0.2461 -0.0191</lever>
       <theta>-135</theta>
       <phi>0</phi>
     </plugin>
@@ -371,7 +371,7 @@
       <link_name>base_link</link_name>
       <motor_name>m4</motor_name>
       <motor_speed_topic>/sim/motor_forces/m_4</motor_speed_topic>
-      <lever>0 0.2903 -0.013798</lever>
+      <lever> 0.2903 0 -0.013798</lever>
       <theta>0</theta>
       <phi>90</phi>
     </plugin>
@@ -381,7 +381,7 @@
       <link_name>base_link</link_name>
       <motor_name>m5</motor_name>
       <motor_speed_topic>/sim/motor_forces/m_5</motor_speed_topic>
-      <lever>-0.2649 0 -0.013798</lever>
+      <lever> 0 -0.2649 -0.013798</lever>
       <theta>0</theta>
       <phi>90</phi>
     </plugin>
@@ -391,7 +391,7 @@
       <link_name>base_link</link_name>
       <motor_name>m6</motor_name>
       <motor_speed_topic>/sim/motor_forces/m_6</motor_speed_topic>
-      <lever>0 -0.2903 -0.013798</lever>
+      <lever> -0.2903 0 -0.013798</lever>
       <theta>0</theta>
       <phi>90</phi>
     </plugin>
@@ -401,7 +401,7 @@
       <link_name>base_link</link_name>
       <motor_name>m7</motor_name>
       <motor_speed_topic>/sim/motor_forces/m_7</motor_speed_topic>
-      <lever>0.2649 0 -0.013798</lever>
+      <lever>0 0.2649 -0.013798</lever>
       <theta>0</theta>
       <phi>90</phi>
     </plugin>
