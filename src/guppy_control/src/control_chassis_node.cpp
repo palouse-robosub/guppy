@@ -202,8 +202,8 @@ class ControlChassis : public rclcpp::Node {
         controller =
             new ChassisController(parameters, thruster_interface, 100000);
 
-        tf_buffer   = std::make_unique<tf2_ros::Buffer>(this->get_clock());
-        tf_listener = std::make_unique<tf2_ros::TransformListener>(*tf_buffer);
+        tf_buffer_   = std::make_unique<tf2_ros::Buffer>(this->get_clock());
+        tf_listener_ = std::make_unique<tf2_ros::TransformListener>(*tf_buffer_);
 
         std::vector<std::string> motor_links = {
             "thruster0C_link", "thruster1C_link", "thruster2C_link",
@@ -216,25 +216,24 @@ class ControlChassis : public rclcpp::Node {
 
         for (int i = 0; i < N_MOTORS; ++i) {
             auto target = motor_links[i];
-            if (!tf_buffer->canTransform(
+            if (!tf_buffer_->canTransform(
                     "base_link", target, tf2::TimePointZero,
                     tf2::durationFromSec(5.0)
                 )) {
                 RCLCPP_FATAL(
                     get_logger(),
-                    "TF base_link -> %s not available \n"
-                    "Unable to determine position of motors - exiting",
+                    "TF base_link -> %s not available",
                     target.c_str()
                 );
-                return;
+                rclcpp::shutdown(nullptr, "Unable to determine position of motors - exiting");
             }
-            auto t = tf_buffer->lookupTransform(
+            auto t = tf_buffer_->lookupTransform(
                 "base_link", target, tf2::TimePointZero
             );
 
             Eigen::Matrix<double, 6, 1> single_coeffs;
 
-            Eigen::Vector3d local_thrust_axis(1, 0, 0);
+            Eigen::Vector3d motor_local_thrust_axis(1, 0, 0);
 
             Eigen::Vector3d pos(
                 t.transform.translation.x, t.transform.translation.y,
@@ -243,17 +242,18 @@ class ControlChassis : public rclcpp::Node {
 
             // std::cout << pos << std::endl;
 
-            Eigen::Quaterniond quat(
+            Eigen::Quaterniond motor_rotation_quat(
                 t.transform.rotation.w, t.transform.rotation.x,
                 t.transform.rotation.y, t.transform.rotation.z
             );
 
-            Eigen::Vector3d global_thrust_axis = quat * local_thrust_axis;
+            Eigen::Vector3d motor_global_thrust_axis = motor_rotation_quat * motor_local_thrust_axis;
 
-            Eigen::Vector3d torque = pos.cross(global_thrust_axis);
+            // calculate torque on base_link with r x F
+            Eigen::Vector3d torque = motor_global_thrust_axis.cross(pos);
 
-            single_coeffs << global_thrust_axis.x(), global_thrust_axis.y(),
-                global_thrust_axis.z(), torque.x(), torque.y(), torque.z();
+            single_coeffs << motor_global_thrust_axis.x(), motor_global_thrust_axis.y(),
+                motor_global_thrust_axis.z(), torque.x(), torque.y(), torque.z();
 
             motor_coefficients.col(i) = single_coeffs;
         }
@@ -361,8 +361,8 @@ class ControlChassis : public rclcpp::Node {
     rclcpp::TimerBase::SharedPtr                            timer_;
     rclcpp::Service<guppy_msgs::srv::SetHoldPose>::SharedPtr reset_service;
 
-    std::unique_ptr<tf2_ros::Buffer>            tf_buffer;
-    std::unique_ptr<tf2_ros::TransformListener> tf_listener;
+    std::unique_ptr<tf2_ros::Buffer>            tf_buffer_;
+    std::unique_ptr<tf2_ros::TransformListener> tf_listener_;
 
     std::shared_ptr<rclcpp::ParameterEventHandler> param_subscriber_;
     std::shared_ptr<rclcpp::ParameterEventCallbackHandle>
