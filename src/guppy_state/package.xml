@@ -13,6 +13,7 @@
   <depend>std_msgs</depend>
   <depend>geometry_msgs</depend>
   <depend>guppy_msgs</depend>
+  <depend>guppy_util</depend>
   <depend>behaviortree_cpp</depend>
   <depend>behaviortree_ros2</depend>
 

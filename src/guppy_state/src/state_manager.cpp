@@ -9,6 +9,8 @@
 #include "guppy_msgs/srv/change_state.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "std_srvs/srv/empty.hpp"
+#include "guppy_util/quality.hpp"
+#include "guppy_util/can.hpp"
 
 using namespace std::chrono_literals;
 
@@ -16,14 +18,9 @@ class StateManager : public rclcpp::Node {
   public:
     StateManager() :
       Node("state_manager"), current_state_(guppy_msgs::msg::State::STARTUP) {
-        auto state_quality = rclcpp::QoS(1);
-        state_quality.reliable();
-        state_quality.transient_local();
-        state_quality.keep_last(1);
-
         estopsubscription_ =
-            this->create_subscription<guppy_msgs::msg::CanFrame>(
-                "/can/id_0x1b", 10,
+            this->create_subscription<guppy_msgs::msg::CANFrame>(
+                guppy_util::format_can_topic("EStopTriggered"), guppy_util::quality::volatile_profile,
                 std::bind(
                     &StateManager::estopcallback, this, std::placeholders::_1
                 )
@@ -32,7 +29,7 @@ class StateManager : public rclcpp::Node {
             this->create_client<std_srvs::srv::Empty>("reset_holding_pose");
 
         state_publisher_ = this->create_publisher<guppy_msgs::msg::State>(
-            "state", state_quality
+            "state", guppy_util::quality::keep_last_profile
         );    // ROS2 QoS let's you tell the topic to hold
               // onto the last published state and ensure
               // every node gets the state :)))))))
@@ -61,26 +58,26 @@ class StateManager : public rclcpp::Node {
 
         this->nav_subscription_ =
             this->create_subscription<geometry_msgs::msg::Twist>(
-                "cmd_vel/nav", 10, nav_callback
+                "cmd_vel/nav", guppy_util::quality::volatile_profile, nav_callback
             );
         this->task_subscription_ =
             this->create_subscription<geometry_msgs::msg::Twist>(
-                "cmd_vel/task", 10, task_callback
+                "cmd_vel/task", guppy_util::quality::volatile_profile, task_callback
             );
         this->teleop_subscription_ =
             this->create_subscription<geometry_msgs::msg::Twist>(
-                "cmd_vel/teleop", 10, teleop_callback
+                "cmd_vel/teleop", guppy_util::quality::volatile_profile, teleop_callback
             );
 
         cmd_vel_publisher_ = this->create_publisher<geometry_msgs::msg::Twist>(
-            "cmd_vel", 10
+            "cmd_vel", guppy_util::quality::volatile_profile
         );    // this one too
 
         static const geometry_msgs::msg::Twist zero_twist;
     }
 
   private:
-    void estopcallback(guppy_msgs::msg::CanFrame msg) {
+    void estopcallback(guppy_msgs::msg::CANFrame msg) {
         int is_estopped = 0;
         memcpy(&is_estopped, msg.data.data(), sizeof(int));
         if (is_estopped) {
@@ -240,7 +237,7 @@ class StateManager : public rclcpp::Node {
 
     uint8_t                                              current_state_;
     rclcpp::Publisher<guppy_msgs::msg::State>::SharedPtr state_publisher_;
-    rclcpp::Subscription<guppy_msgs::msg::CanFrame>::SharedPtr
+    rclcpp::Subscription<guppy_msgs::msg::CANFrame>::SharedPtr
                                                     estopsubscription_;
     rclcpp::Client<std_srvs::srv::Empty>::SharedPtr resetholdpose;
 
